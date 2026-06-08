@@ -1,0 +1,110 @@
+<template>
+    <div class={rootClass}>
+
+        <!-- ── BEFORE STATE ─────────────────────────────────── -->
+        <template lwc:if={isIdle}>
+            <div class="vwo-dropzone" onclick={triggerInput}>
+                <div class="vwo-dropzone-ring"></div>
+                <div class="vwo-dropzone-content">
+                    <span class="vwo-camera-icon">⬡</span>
+                    <span class="vwo-drop-title">Analyser un équipement</span>
+                    <span class="vwo-drop-sub">Photo · Importation · Mobile Camera</span>
+                </div>
+            </div>
+        </template>
+
+        <!-- ── SCANNING STATE ──────────────────────────────── -->
+        <template lwc:if={isScanning}>
+            <div class="vwo-scanning">
+                <div class="vwo-scan-frame">
+                    <img src={imagePreview} alt="Scan" class="vwo-scan-img" />
+                    <div class="vwo-scan-overlay">
+                        <div class="vwo-scan-line"></div>
+                        <div class="vwo-scan-corner vwo-scan-corner--tl"></div>
+                        <div class="vwo-scan-corner vwo-scan-corner--tr"></div>
+                        <div class="vwo-scan-corner vwo-scan-corner--bl"></div>
+                        <div class="vwo-scan-corner vwo-scan-corner--br"></div>
+                    </div>
+                </div>
+                <div class="vwo-scanning-label">
+                    <span class="vwo-pulse-dot"></span>
+                    Analyse Google Vision en cours…
+                </div>
+            </div>
+        </template>
+
+        <!-- ── RESULT STATE ────────────────────────────────── -->
+        <template lwc:if={hasResult}>
+            <div class="vwo-result-wrap">
+
+                <!-- Thumbnail + WO badge -->
+                <div class="vwo-thumb-row">
+                    <div class="vwo-thumb-frame">
+                        <img src={imagePreview} alt="Équipement" class="vwo-thumb-img" />
+                        <div class="vwo-thumb-badge">✓ Analysé</div>
+                    </div>
+                    <div class="vwo-wo-card">
+                        <span class="vwo-wo-tag">Work Order créée</span>
+                        <span class="vwo-wo-id">#{result.workOrderId}</span>
+                        <div class="vwo-wo-fields">
+                            <div class="vwo-wo-row">
+                                <span class="vwo-wo-label">Sujet</span>
+                                <span class="vwo-wo-val">{result.subject}</span>
+                            </div>
+                            <div class="vwo-wo-row">
+                                <span class="vwo-wo-label">Type</span>
+                                <span class="vwo-wo-val">{result.equipmentType}</span>
+                            </div>
+                            <template lwc:if={result.serialNumber}>
+                                <div class="vwo-wo-row">
+                                    <span class="vwo-wo-label">Texte détecté</span>
+                                    <span class="vwo-wo-val vwo-serial">{result.serialNumber}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Labels -->
+                <template lwc:if={labels.length}>
+                    <div class="vwo-labels-section">
+                        <span class="vwo-section-title">Confiance de détection</span>
+                        <div class="vwo-label-list">
+                            <template for:each={labels} for:item="lbl">
+                                <div key={lbl.description} class="vwo-label-row">
+                                    <span class="vwo-label-name">{lbl.description}</span>
+                                    <div class="vwo-bar-track">
+                                        <div class="vwo-bar-fill" style={lbl.barStyle}></div>
+                                    </div>
+                                    <span class="vwo-label-pct">{lbl.scoreDisplay}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <button class="vwo-new-btn" onclick={handleReset}>
+                    ＋ Analyser un autre équipement
+                </button>
+            </div>
+        </template>
+
+        <!-- ── ERROR ───────────────────────────────────────── -->
+        <template lwc:if={error}>
+            <div class="vwo-error">
+                <span class="vwo-error-icon">⚠</span>
+                <span>{error}</span>
+                <button class="vwo-error-retry" onclick={handleReset}>Réessayer</button>
+            </div>
+        </template>
+
+        <!-- Hidden file input -->
+        <input
+            type="file"
+            lwc:ref="fileInput"
+            accept="image/*"
+            onchange={handleImageCapture}
+            class="vwo-hidden"
+        />
+    </div>
+</template>
